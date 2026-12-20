@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Acervo Histórico da ABI — Associação Brasileira de Ioiô</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="logo-mark" aria-hidden="true">ABI</div>
+        <div>
+          <h1>Acervo Histórico da ABI</h1>
+          <p class="subtitle">Campeonato Brasileiro (desde 2002), Regionais, Estaduais, Online &amp; Arquivo de Mídia</p>
+        </div>
+      </div>
+      <div class="kpis" id="kpi-bar"></div>
+    </div>
+  </header>
+
+  <nav class="tabs-bar">
+    <div class="container tabs-inner" role="tablist">
+      <button class="tab-btn active" data-tab="eventos" role="tab" aria-selected="true">Eventos &amp; Linha do Tempo</button>
+      <button class="tab-btn" data-tab="atletas" role="tab" aria-selected="false">Atletas</button>
+      <button class="tab-btn" data-tab="midia" role="tab" aria-selected="false">Mídia &amp; Arquivo (Drive)</button>
+      <button class="tab-btn" data-tab="lacunas" role="tab" aria-selected="false">Lacunas &amp; Curadoria</button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- TAB 1: EVENTOS -->
+    <section id="tab-eventos" class="tab-panel active">
+      <div class="filters-row">
+        <input id="ev-search" type="search" placeholder="Buscar evento, ano, cidade, local ou campeão..." />
+        <select id="ev-type">
+          <option value="all">Todos os tipos</option>
+          <option value="nacional">Nacional (Brasileiro)</option>
+          <option value="regional">Regional</option>
+          <option value="estadual">Estadual</option>
+          <option value="online">Online</option>
+          <option value="local">Local</option>
+          <option value="internacional">Internacional</option>
+          <option value="promocional">Promocional</option>
+        </select>
+        <select id="ev-series">
+          <option value="all">Todas as séries</option>
+        </select>
+        <select id="ev-sort">
+          <option value="year_desc">Mais recentes primeiro</option>
+          <option value="year_asc">Mais antigos primeiro</option>
+        </select>
+      </div>
+      <div class="result-meta" id="ev-count"></div>
+      <div class="events-grid" id="events-list"></div>
+    </section>
+
+    <!-- TAB 2: ATLETAS -->
+    <section id="tab-atletas" class="tab-panel">
+      <div class="filters-row">
+        <input id="ath-search" type="search" placeholder="Buscar por nome, apelido ou alias (ex.: Juan Hess, Whip, Titi, Borzani)..." />
+        <select id="ath-sort">
+          <option value="wins">Mais títulos (1º)</option>
+          <option value="podiums">Mais pódios (1º–3º)</option>
+          <option value="starts">Mais participações</option>
+          <option value="name">Ordem alfabética</option>
+        </select>
+        <label class="toggle-chip">
+          <input type="checkbox" id="ath-only-br" />
+          Só Brasileiros
+        </label>
+      </div>
+      <div class="result-meta" id="ath-count"></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Atleta</th>
+              <th>Aliases / Apelidos</th>
+              <th>Cidade / País</th>
+              <th class="num">1º</th>
+              <th class="num">2º</th>
+              <th class="num">3º</th>
+              <th class="num">Partic.</th>
+              <th class="num">Vídeos</th>
+            </tr>
+          </thead>
+          <tbody id="athletes-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: MÍDIA & ARQUIVO -->
+    <section id="tab-midia" class="tab-panel">
+      <div class="filters-row">
+        <input id="med-search" type="search" placeholder="Buscar arquivo, pasta, evento ou atleta..." />
+        <select id="med-type">
+          <option value="all">Todos os tipos de arquivo</option>
+          <option value="video">Vídeos históricos (Drive)</option>
+          <option value="tv">TV</option>
+          <option value="jornal">Jornais</option>
+          <option value="revista">Revistas</option>
+        </select>
+        <label class="toggle-chip">
+          <input type="checkbox" id="med-only-matched" />
+          Só vinculados a evento/atleta
+        </label>
+      </div>
+      <div class="result-meta" id="med-count"></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tipo</th>
+              <th>Arquivo</th>
+              <th>Pasta</th>
+              <th>Evento</th>
+              <th>Atleta</th>
+              <th>Modif.</th>
+              <th>Link</th>
+            </tr>
+          </thead>
+          <tbody id="media-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: LACUNAS & CURADORIA -->
+    <section id="tab-lacunas" class="tab-panel">
+      <div id="gaps-content"></div>
+    </section>
+  </main>
+
+  <!-- MODAL: DETALHE DO EVENTO -->
+  <div id="event-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="event-modal"></div>
+    <div class="modal-card modal-xl">
+      <div class="modal-header">
+        <div id="em-header"></div>
+        <button class="close-btn" data-close="event-modal" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body" id="em-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: PERFIL DO ATLETA -->
+  <div id="athlete-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="athlete-modal"></div>
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div id="am-header"></div>
+        <button class="close-btn" data-close="athlete-modal" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body" id="am-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: PLAYER YOUTUBE -->
+  <div id="video-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="video-modal"></div>
+    <div class="modal-card modal-video">
+      <div class="modal-header">
+        <div id="vm-header"></div>
+        <button class="close-btn" data-close="video-modal" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body" id="vm-body"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      Acervo Histórico da Associação Brasileira de Ioiô (ABI) · Dados locais gerados de <code>abi_acervo.sqlite</code> · Protótipo offline sem servidor.
+    </div>
+  </footer>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
