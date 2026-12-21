@@ -11,10 +11,12 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
-        <div class="logo-mark" aria-hidden="true">ABI</div>
+        <div class="logo-wrap" id="brand-logo-wrap" aria-hidden="true">
+          <img class="brand-logo" src="./assets/logos/logo%20ABI.svg" alt="ABI" onerror="this.remove(); this.parentElement.textContent='ABI'; this.parentElement.classList.add('logo-fallback');" />
+        </div>
         <div>
           <h1>Acervo Histórico da ABI</h1>
-          <p class="subtitle">Campeonato Brasileiro (desde 2002), Regionais, Estaduais, Online &amp; Arquivo de Mídia</p>
+          <p class="subtitle">Campeonato Brasileiro (2002–2026), Regionais, Estaduais, Online &amp; Arquivo Histórico</p>
         </div>
       </div>
       <div class="kpis" id="kpi-bar"></div>
@@ -23,38 +25,92 @@
 
   <nav class="tabs-bar">
     <div class="container tabs-inner" role="tablist">
-      <button class="tab-btn active" data-tab="eventos" role="tab" aria-selected="true">Eventos &amp; Linha do Tempo</button>
+      <button class="tab-btn active" data-tab="overview" role="tab" aria-selected="true">Visão Geral &amp; Timeline</button>
       <button class="tab-btn" data-tab="atletas" role="tab" aria-selected="false">Atletas</button>
-      <button class="tab-btn" data-tab="midia" role="tab" aria-selected="false">Mídia &amp; Arquivo (Drive)</button>
+      <button class="tab-btn" data-tab="eventos" role="tab" aria-selected="false">Eventos</button>
       <button class="tab-btn" data-tab="lacunas" role="tab" aria-selected="false">Lacunas &amp; Curadoria</button>
     </div>
   </nav>
 
   <main class="container main-content">
-    <!-- TAB 1: EVENTOS -->
-    <section id="tab-eventos" class="tab-panel active">
-      <div class="filters-row">
-        <input id="ev-search" type="search" placeholder="Buscar evento, ano, cidade, local ou campeão..." />
-        <select id="ev-type">
-          <option value="all">Todos os tipos</option>
-          <option value="nacional">Nacional (Brasileiro)</option>
-          <option value="regional">Regional</option>
-          <option value="estadual">Estadual</option>
-          <option value="online">Online</option>
-          <option value="local">Local</option>
-          <option value="internacional">Internacional</option>
-          <option value="promocional">Promocional</option>
-        </select>
-        <select id="ev-series">
-          <option value="all">Todas as séries</option>
-        </select>
-        <select id="ev-sort">
-          <option value="year_desc">Mais recentes primeiro</option>
-          <option value="year_asc">Mais antigos primeiro</option>
-        </select>
+    <!-- TAB 1: VISÃO GERAL & TIMELINE -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="section-header">
+        <div>
+          <h2>Timeline dos Campeonatos Brasileiros (2002–2026)</h2>
+          <p class="section-sub">Navegue horizontalmente pelas 25 edições oficiais e expanda outros campeonatos realizados em cada ano.</p>
+        </div>
+        <div class="tl-controls">
+          <div class="era-jumps">
+            <button class="chip-btn" data-jump-year="2002">2002–08</button>
+            <button class="chip-btn" data-jump-year="2009">2009–16</button>
+            <button class="chip-btn" data-jump-year="2017">2017–26</button>
+          </div>
+          <div class="scroll-btns">
+            <button class="icon-btn" id="tl-prev" aria-label="Rolar para a esquerda">‹</button>
+            <button class="icon-btn" id="tl-next" aria-label="Rolar para a direita">›</button>
+          </div>
+        </div>
       </div>
-      <div class="result-meta" id="ev-count"></div>
-      <div class="events-grid" id="events-list"></div>
+
+      <div class="timeline-shell">
+        <div class="timeline-track" id="br-timeline"></div>
+      </div>
+
+      <div class="section-header" style="margin-top: 28px;">
+        <div>
+          <h2>Destaques do Acervo</h2>
+          <p class="section-sub">Indicadores consolidados diretamente da base histórica oficial.</p>
+        </div>
+      </div>
+      <div class="highlights-grid" id="highlights-grid"></div>
+
+      <div class="charts-grid">
+        <div class="chart-card chart-wide">
+          <div class="chart-head">
+            <div>
+              <h3>Eventos Realizados por Ano</h3>
+              <p class="chart-sub">Distribuição entre Brasileiro, Regionais, Estaduais, Online e outros eventos.</p>
+            </div>
+            <div class="chart-legend" id="events-year-legend"></div>
+          </div>
+          <div class="chart-body" id="chart-events-year"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>Top 10 Maiores Campeões Brasileiros</h3>
+              <p class="chart-sub">Títulos (1º lugar) em finais do Campeonato Brasileiro.</p>
+            </div>
+            <div class="segmented" id="champ-mode-toggle">
+              <button class="seg-btn active" data-mode="all">Todas cat.</button>
+              <button class="seg-btn" data-mode="1A">Só 1A</button>
+            </div>
+          </div>
+          <div class="chart-body" id="chart-top-champs"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>Top 10 em Participações</h3>
+              <p class="chart-sub">Total de aparições registradas em competições oficiais do acervo.</p>
+            </div>
+          </div>
+          <div class="chart-body" id="chart-top-starts"></div>
+        </div>
+
+        <div class="chart-card chart-wide">
+          <div class="chart-head">
+            <div>
+              <h3>Cobertura de Vídeos por Época</h3>
+              <p class="chart-sub">Percentual de resultados oficiais com vídeo vinculado (YouTube ou Acervo Drive).</p>
+            </div>
+          </div>
+          <div class="chart-body" id="chart-video-coverage"></div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 2: ATLETAS -->
@@ -92,39 +148,30 @@
       </div>
     </section>
 
-    <!-- TAB 3: MÍDIA & ARQUIVO -->
-    <section id="tab-midia" class="tab-panel">
+    <!-- TAB 3: EVENTOS -->
+    <section id="tab-eventos" class="tab-panel">
       <div class="filters-row">
-        <input id="med-search" type="search" placeholder="Buscar arquivo, pasta, evento ou atleta..." />
-        <select id="med-type">
-          <option value="all">Todos os tipos de arquivo</option>
-          <option value="video">Vídeos históricos (Drive)</option>
-          <option value="tv">TV</option>
-          <option value="jornal">Jornais</option>
-          <option value="revista">Revistas</option>
+        <input id="ev-search" type="search" placeholder="Buscar evento, ano, cidade, local ou campeão..." />
+        <select id="ev-type">
+          <option value="all">Todos os tipos</option>
+          <option value="nacional">Nacional (Brasileiro)</option>
+          <option value="regional">Regional</option>
+          <option value="estadual">Estadual</option>
+          <option value="online">Online</option>
+          <option value="local">Local</option>
+          <option value="internacional">Internacional</option>
+          <option value="promocional">Promocional</option>
         </select>
-        <label class="toggle-chip">
-          <input type="checkbox" id="med-only-matched" />
-          Só vinculados a evento/atleta
-        </label>
+        <select id="ev-series">
+          <option value="all">Todas as séries</option>
+        </select>
+        <select id="ev-sort">
+          <option value="year_desc">Mais recentes primeiro</option>
+          <option value="year_asc">Mais antigos primeiro</option>
+        </select>
       </div>
-      <div class="result-meta" id="med-count"></div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Tipo</th>
-              <th>Arquivo</th>
-              <th>Pasta</th>
-              <th>Evento</th>
-              <th>Atleta</th>
-              <th>Modif.</th>
-              <th>Link</th>
-            </tr>
-          </thead>
-          <tbody id="media-tbody"></tbody>
-        </table>
-      </div>
+      <div class="result-meta" id="ev-count"></div>
+      <div class="events-grid" id="events-list"></div>
     </section>
 
     <!-- TAB 4: LACUNAS & CURADORIA -->
@@ -138,7 +185,7 @@
     <div class="modal-backdrop" data-close="event-modal"></div>
     <div class="modal-card modal-xl">
       <div class="modal-header">
-        <div id="em-header"></div>
+        <div id="em-header" class="modal-header-content"></div>
         <button class="close-btn" data-close="event-modal" aria-label="Fechar">✕</button>
       </div>
       <div class="modal-body" id="em-body"></div>
@@ -150,7 +197,7 @@
     <div class="modal-backdrop" data-close="athlete-modal"></div>
     <div class="modal-card modal-lg">
       <div class="modal-header">
-        <div id="am-header"></div>
+        <div id="am-header" class="modal-header-content"></div>
         <button class="close-btn" data-close="athlete-modal" aria-label="Fechar">✕</button>
       </div>
       <div class="modal-body" id="am-body"></div>
@@ -162,16 +209,18 @@
     <div class="modal-backdrop" data-close="video-modal"></div>
     <div class="modal-card modal-video">
       <div class="modal-header">
-        <div id="vm-header"></div>
+        <div id="vm-header" class="modal-header-content"></div>
         <button class="close-btn" data-close="video-modal" aria-label="Fechar">✕</button>
       </div>
       <div class="modal-body" id="vm-body"></div>
     </div>
   </div>
 
+  <div id="toast" class="toast hidden" role="status"></div>
+
   <footer class="footer">
     <div class="container">
-      Acervo Histórico da Associação Brasileira de Ioiô (ABI) · Dados locais gerados de <code>abi_acervo.sqlite</code> · Protótipo offline sem servidor.
+      Acervo Histórico da Associação Brasileira de Ioiô (ABI) · Dados consolidados de <code>abi_acervo.sqlite</code> · Ícone <span aria-hidden="true">✏️</span> envia sugestão de correção.
     </div>
   </footer>
 
