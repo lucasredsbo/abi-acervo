@@ -26,6 +26,7 @@
   <nav class="tabs-bar">
     <div class="container tabs-inner" role="tablist">
       <button class="tab-btn active" data-tab="overview" role="tab" aria-selected="true">Visão Geral &amp; Timeline</button>
+      <button class="tab-btn" data-tab="atletas" role="tab" aria-selected="false">Atletas <span class="tab-pill blue" id="pill-ath-cnt"></span></button>
       <button class="tab-btn" data-tab="presencial" role="tab" aria-selected="false">Eventos Presenciais <span class="tab-pill green" id="pill-pres-cnt"></span></button>
       <button class="tab-btn" data-tab="online" role="tab" aria-selected="false">Eventos Online <span class="tab-pill gold" id="pill-onl-cnt"></span></button>
       <button class="tab-btn" data-tab="internacional" role="tab" aria-selected="false">Internacionais <span class="tab-pill purple" id="pill-int-cnt"></span></button>
@@ -324,6 +325,57 @@
             <tbody id="int-athletes-tbody"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <!-- TAB ATLETAS: VISÃO GERAL PARA REVISÃO (TODOS OS NOMES) -->
+    <section id="tab-atletas" class="tab-panel">
+      <div class="modality-banner" style="border-left: 3px solid var(--blue); background: linear-gradient(90deg, rgba(88, 169, 255, 0.09) 0%, var(--surface) 60%);">
+        <div>
+          <strong>Diretório Completo de Atletas (Revisão)</strong> — Todos os registros reunidos em ordem alfabética para facilitar a busca e a identificação de duplicatas ou erros de grafia.
+          As participações em <strong>Presencial</strong>, <strong>Online</strong> e <strong>Internacional</strong> ficam em colunas separadas (sem misturar).
+        </div>
+      </div>
+      <div class="filters-row">
+        <input id="all-ath-search" type="search" placeholder="Buscar por nome, apelido, alias, cidade ou país..." />
+        <select id="all-ath-sort">
+          <option value="name">A–Z (ideal para achar duplicatas)</option>
+          <option value="short_first">Nomes curtos primeiro</option>
+          <option value="pres_starts">Mais partic. Presenciais</option>
+          <option value="onl_starts">Mais partic. Online</option>
+          <option value="int_starts">Mais partic. Internacionais</option>
+          <option value="videos">Mais vídeos</option>
+        </select>
+        <label class="toggle-chip">
+          <input type="checkbox" id="all-ath-short" />
+          Só nomes curtos
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="all-ath-foreign" />
+          Só estrangeiros (🌐)
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="all-ath-nocity" />
+          Sem cidade
+        </label>
+      </div>
+      <div class="result-meta" id="all-ath-count"></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Atleta</th>
+              <th>Aliases / Apelidos</th>
+              <th>Cidade / País</th>
+              <th class="num" title="Participações presenciais ABI">Pres.</th>
+              <th class="num" title="Participações online ABI">Onl.</th>
+              <th class="num" title="Participações internacionais externas">Int.</th>
+              <th class="num">Vídeos</th>
+              <th class="num">Corrigir</th>
+            </tr>
+          </thead>
+          <tbody id="all-athletes-tbody"></tbody>
+        </table>
       </div>
     </section>
 

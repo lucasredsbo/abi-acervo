@@ -185,6 +185,10 @@ html, body {
   color: var(--purple);
   border-bottom-color: var(--purple);
 }
+.tab-btn[data-tab="atletas"].active {
+  color: var(--blue);
+  border-bottom-color: var(--blue);
+}
 
 .tab-pill {
   display: inline-block;
@@ -197,6 +201,7 @@ html, body {
 }
 .tab-pill.green { background: var(--green-soft); color: #5ce0a3; }
 .tab-pill.gold { background: var(--gold-soft); color: #ffd473; }
+.tab-pill.blue { background: var(--blue-soft); color: #87c2ff; }
 .tab-pill.purple { background: var(--purple-soft); color: #cfb6ff; }
 
 /* Modality Banners & Subtabs */

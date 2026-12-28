@@ -250,6 +250,7 @@
   // KPIs do topo e contadores nas abas
   const driveVidTotal = mediaItems.filter((m) => m.media_type === "video").length;
   const totalVideosCataloged = (DATA.meta?.total_videos_all ?? DATA.videos.length) + driveVidTotal;
+  document.getElementById("pill-ath-cnt").textContent = String(DATA.athletes.length);
   document.getElementById("pill-pres-cnt").textContent = String(presEvents.length);
   document.getElementById("pill-onl-cnt").textContent = String(onlEvents.length);
   document.getElementById("pill-int-cnt").textContent = String(intEvents.length);
@@ -1559,6 +1560,75 @@
       </section>`;
   }
 
+  // Diretório Geral de Atletas (todos os nomes juntos para revisão, sem misturar contagens!)
+  const isForeignAth = (a) => {
+    const c = String(a.country || "").trim().toLowerCase();
+    return c !== "" && c !== "brazil" && c !== "brasil" && c !== "???";
+  };
+  const isShortAthName = (name) => {
+    const s = String(name || "").trim();
+    const parts = s.split(/\s+/).filter(Boolean);
+    return parts.length <= 1 || s.length <= 10;
+  };
+  function renderAllAthletes() {
+    const q = norm(document.getElementById("all-ath-search").value);
+    const sort = document.getElementById("all-ath-sort").value;
+    const shortOnly = document.getElementById("all-ath-short").checked;
+    const foreignOnly = document.getElementById("all-ath-foreign").checked;
+    const noCityOnly = document.getElementById("all-ath-nocity").checked;
+
+    let list = athStatsAll.filter((x) => {
+      const a = x.athlete;
+      if (shortOnly && !isShortAthName(a.canonical_name)) return false;
+      if (foreignOnly && !isForeignAth(a)) return false;
+      if (noCityOnly && a.city) return false;
+      if (q) {
+        const aliases = (aliasesByAthlete[a.id] || []).map((al) => al.alias_raw).join(" ");
+        const hay = norm(`${a.canonical_name} ${a.nickname || ""} ${aliases} ${a.city || ""} ${a.country || ""}`);
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    list.sort((a, b) => {
+      if (sort === "short_first") {
+        const sa = isShortAthName(a.athlete.canonical_name) ? 0 : 1;
+        const sb = isShortAthName(b.athlete.canonical_name) ? 0 : 1;
+        if (sa !== sb) return sa - sb;
+        return a.athlete.canonical_name.localeCompare(b.athlete.canonical_name, "pt-BR");
+      }
+      if (sort === "pres_starts") return b.pStarts - a.pStarts || a.athlete.canonical_name.localeCompare(b.athlete.canonical_name, "pt-BR");
+      if (sort === "onl_starts") return b.oStarts - a.oStarts || a.athlete.canonical_name.localeCompare(b.athlete.canonical_name, "pt-BR");
+      if (sort === "int_starts") return b.iStarts - a.iStarts || a.athlete.canonical_name.localeCompare(b.athlete.canonical_name, "pt-BR");
+      if (sort === "videos") return (b.pVids + b.oVids) - (a.pVids + a.oVids) || a.athlete.canonical_name.localeCompare(b.athlete.canonical_name, "pt-BR");
+      return norm(a.athlete.canonical_name).localeCompare(norm(b.athlete.canonical_name));
+    });
+
+    document.getElementById("all-ath-count").textContent = `Exibindo todos os ${list.length} de ${athStatsAll.length} atletas cadastrados.`;
+    document.getElementById("all-athletes-tbody").innerHTML = list.map((x) => {
+      const a = x.athlete;
+      const aliases = [...new Set((aliasesByAthlete[a.id] || []).map((al) => al.alias_raw).filter((n) => norm(n) !== norm(a.canonical_name)))];
+      const totalVids = x.pVids + x.oVids;
+      const shortBadge = isShortAthName(a.canonical_name) ? ` <span class="badge gold" style="font-size:9.5px;padding:1px 5px">curto</span>` : "";
+      const glob = isForeignAth(a) ? `<span title="${esc(a.country)}">🌐</span> ` : "";
+      return `
+        <tr class="clickable" data-open-athlete="${a.id}">
+          <td>${glob}<strong>${esc(a.canonical_name)}</strong>${shortBadge}</td>
+          <td style="color:var(--muted);font-size:12.2px">${esc(aliases.join(", ") || "—")}</td>
+          <td style="color:var(--muted);font-size:12.2px">${esc(formatAthLoc(a))}</td>
+          <td class="num">${x.pStarts || "—"}</td>
+          <td class="num">${x.oStarts || "—"}</td>
+          <td class="num">${x.iStarts || "—"}</td>
+          <td class="num">${totalVids ? `<span class="badge red">▶ ${totalVids}</span>` : "—"}</td>
+          <td class="num">${pencilBtn("Atleta", a.canonical_name, "Nome / Duplicata / Cidade", `Sugerir correção para ${a.canonical_name}`)}</td>
+        </tr>`;
+    }).join("") || `<tr><td colspan="8" style="color:var(--muted)">Nenhum atleta encontrado.</td></tr>`;
+  }
+  ["all-ath-search", "all-ath-sort", "all-ath-short", "all-ath-foreign", "all-ath-nocity"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", renderAllAthletes);
+    document.getElementById(id).addEventListener("change", renderAllAthletes);
+  });
+
   // Render inicial
   renderTimeline();
   renderHighlights();
@@ -1566,6 +1636,7 @@
   renderTopChamps("all");
   renderParallelDashboardLists();
   renderVideoCoverageByEra();
+  renderAllAthletes();
   renderPresEvents();
   renderPresAthletes();
   renderOnlEvents();
