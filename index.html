@@ -16,7 +16,7 @@
         </div>
         <div>
           <h1>Acervo Histórico da ABI</h1>
-          <p class="subtitle">Campeonato Brasileiro (2002–2026), Regionais, Estaduais, Online &amp; Arquivo Histórico</p>
+          <p class="subtitle">Campeonatos Oficiais Presenciais (desde 2002) &amp; Online (contabilizados paralelamente)</p>
         </div>
       </div>
       <div class="kpis" id="kpi-bar"></div>
@@ -26,8 +26,9 @@
   <nav class="tabs-bar">
     <div class="container tabs-inner" role="tablist">
       <button class="tab-btn active" data-tab="overview" role="tab" aria-selected="true">Visão Geral &amp; Timeline</button>
-      <button class="tab-btn" data-tab="atletas" role="tab" aria-selected="false">Atletas</button>
-      <button class="tab-btn" data-tab="eventos" role="tab" aria-selected="false">Eventos</button>
+      <button class="tab-btn" data-tab="presencial" role="tab" aria-selected="false">Eventos Presenciais <span class="tab-pill green" id="pill-pres-cnt"></span></button>
+      <button class="tab-btn" data-tab="online" role="tab" aria-selected="false">Eventos Online <span class="tab-pill gold" id="pill-onl-cnt"></span></button>
+      <button class="tab-btn" data-tab="internacional" role="tab" aria-selected="false">Internacionais <span class="tab-pill purple" id="pill-int-cnt"></span></button>
       <button class="tab-btn" data-tab="lacunas" role="tab" aria-selected="false">Lacunas &amp; Curadoria</button>
     </div>
   </nav>
@@ -38,7 +39,7 @@
       <div class="section-header">
         <div>
           <h2>Timeline dos Campeonatos Brasileiros (2002–2026)</h2>
-          <p class="section-sub">Navegue horizontalmente pelas 25 edições oficiais e expanda outros campeonatos realizados em cada ano.</p>
+          <p class="section-sub">Navegue horizontalmente pelas 25 edições presenciais oficiais e expanda os demais eventos (presenciais e online) de cada ano.</p>
         </div>
         <div class="tl-controls">
           <div class="era-jumps">
@@ -59,8 +60,8 @@
 
       <div class="section-header" style="margin-top: 28px;">
         <div>
-          <h2>Destaques do Acervo</h2>
-          <p class="section-sub">Indicadores consolidados diretamente da base histórica oficial.</p>
+          <h2>Destaques do Acervo — Presencial &amp; Online em Paralelo</h2>
+          <p class="section-sub">Cada modalidade possui regras e categorias próprias (<code>ONLINE_*</code> no online), nunca misturadas nos rankings.</p>
         </div>
       </div>
       <div class="highlights-grid" id="highlights-grid"></div>
@@ -70,7 +71,7 @@
           <div class="chart-head">
             <div>
               <h3>Eventos Realizados por Ano</h3>
-              <p class="chart-sub">Distribuição entre Brasileiro, Regionais, Estaduais, Online e outros eventos.</p>
+              <p class="chart-sub">Distribuição entre Brasileiro, Regionais, Estaduais (presenciais), Online e outros eventos.</p>
             </div>
             <div class="chart-legend" id="events-year-legend"></div>
           </div>
@@ -80,7 +81,7 @@
         <div class="chart-card">
           <div class="chart-head">
             <div>
-              <h3>Top 10 Maiores Campeões Brasileiros</h3>
+              <h3>Top 10 Campeões Brasileiros <span class="badge green" style="margin-left:4px">Presencial</span></h3>
               <p class="chart-sub">Títulos (1º lugar) em finais do Campeonato Brasileiro.</p>
             </div>
             <div class="segmented" id="champ-mode-toggle">
@@ -94,11 +95,31 @@
         <div class="chart-card">
           <div class="chart-head">
             <div>
-              <h3>Top 10 em Participações</h3>
-              <p class="chart-sub">Total de aparições registradas em competições oficiais do acervo.</p>
+              <h3>Top 10 Campeões Online <span class="badge gold" style="margin-left:4px">Online</span></h3>
+              <p class="chart-sub">Títulos (1º lugar) em finais de campeonatos online (<code>ONLINE_*</code>).</p>
             </div>
           </div>
-          <div class="chart-body" id="chart-top-starts"></div>
+          <div class="chart-body" id="chart-top-champs-online"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>Top 10 Participações — Presencial</h3>
+              <p class="chart-sub">Aparições em eventos presenciais oficiais do acervo.</p>
+            </div>
+          </div>
+          <div class="chart-body" id="chart-top-starts-pres"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>Top 10 Participações — Online</h3>
+              <p class="chart-sub">Aparições em eventos online (Yonline, Falando de Ioiô...).</p>
+            </div>
+          </div>
+          <div class="chart-body" id="chart-top-starts-onl"></div>
         </div>
 
         <div class="chart-card chart-wide">
@@ -113,68 +134,200 @@
       </div>
     </section>
 
-    <!-- TAB 2: ATLETAS -->
-    <section id="tab-atletas" class="tab-panel">
-      <div class="filters-row">
-        <input id="ath-search" type="search" placeholder="Buscar por nome, apelido ou alias (ex.: Juan Hess, Whip, Titi, Borzani)..." />
-        <select id="ath-sort">
-          <option value="wins">Mais títulos (1º)</option>
-          <option value="podiums">Mais pódios (1º–3º)</option>
-          <option value="starts">Mais participações</option>
-          <option value="name">Ordem alfabética</option>
-        </select>
-        <label class="toggle-chip">
-          <input type="checkbox" id="ath-only-br" />
-          Só Brasileiros
-        </label>
+    <!-- TAB 2: EVENTOS PRESENCIAIS -->
+    <section id="tab-presencial" class="tab-panel">
+      <div class="modality-banner pres-banner">
+        <div>
+          <strong>Modalidade Presencial</strong> — Campeonato Brasileiro, Regionais, Estaduais, Locais e Internacionais presenciais.
+          Ranking e estatísticas 100% independentes dos eventos online.
+        </div>
+        <div class="subtab-switch" data-scope="pres">
+          <button class="subtab-btn active" data-subtab="pres-eventos">Eventos</button>
+          <button class="subtab-btn" data-subtab="pres-atletas">Ranking de Atletas</button>
+        </div>
       </div>
-      <div class="result-meta" id="ath-count"></div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Atleta</th>
-              <th>Aliases / Apelidos</th>
-              <th>Cidade / País</th>
-              <th class="num">1º</th>
-              <th class="num">2º</th>
-              <th class="num">3º</th>
-              <th class="num">Partic.</th>
-              <th class="num">Vídeos</th>
-            </tr>
-          </thead>
-          <tbody id="athletes-tbody"></tbody>
-        </table>
+
+      <div id="pres-eventos" class="subtab-panel active">
+        <div class="filters-row">
+          <input id="pres-ev-search" type="search" placeholder="Buscar evento presencial, ano, cidade, local ou campeão..." />
+          <select id="pres-ev-type">
+            <option value="all">Todos os tipos presenciais</option>
+            <option value="nacional">Nacional (Brasileiro)</option>
+            <option value="regional">Regional</option>
+            <option value="estadual">Estadual</option>
+            <option value="local">Local</option>
+            <option value="internacional">Internacional</option>
+            <option value="promocional">Promocional</option>
+          </select>
+          <select id="pres-ev-series">
+            <option value="all">Todas as séries</option>
+          </select>
+          <select id="pres-ev-sort">
+            <option value="year_desc">Mais recentes primeiro</option>
+            <option value="year_asc">Mais antigos primeiro</option>
+          </select>
+        </div>
+        <div class="result-meta" id="pres-ev-count"></div>
+        <div class="events-grid" id="pres-events-list"></div>
+      </div>
+
+      <div id="pres-atletas" class="subtab-panel">
+        <div class="filters-row">
+          <input id="pres-ath-search" type="search" placeholder="Buscar atleta presencial por nome, apelido ou alias..." />
+          <select id="pres-ath-sort">
+            <option value="wins">Mais títulos presenciais (1º)</option>
+            <option value="podiums">Mais pódios presenciais</option>
+            <option value="starts">Mais participações presenciais</option>
+            <option value="name">Ordem alfabética</option>
+          </select>
+          <label class="toggle-chip">
+            <input type="checkbox" id="pres-ath-only-br" />
+            Só Brasileiros
+          </label>
+        </div>
+        <div class="result-meta" id="pres-ath-count"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Atleta</th>
+                <th>Aliases / Apelidos</th>
+                <th>Cidade / País</th>
+                <th class="num">1º</th>
+                <th class="num">2º</th>
+                <th class="num">3º</th>
+                <th class="num">Partic.</th>
+                <th class="num">Vídeos</th>
+              </tr>
+            </thead>
+            <tbody id="pres-athletes-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
-    <!-- TAB 3: EVENTOS -->
-    <section id="tab-eventos" class="tab-panel">
-      <div class="filters-row">
-        <input id="ev-search" type="search" placeholder="Buscar evento, ano, cidade, local ou campeão..." />
-        <select id="ev-type">
-          <option value="all">Todos os tipos</option>
-          <option value="nacional">Nacional (Brasileiro)</option>
-          <option value="regional">Regional</option>
-          <option value="estadual">Estadual</option>
-          <option value="online">Online</option>
-          <option value="local">Local</option>
-          <option value="internacional">Internacional</option>
-          <option value="promocional">Promocional</option>
-        </select>
-        <select id="ev-series">
-          <option value="all">Todas as séries</option>
-        </select>
-        <select id="ev-sort">
-          <option value="year_desc">Mais recentes primeiro</option>
-          <option value="year_asc">Mais antigos primeiro</option>
-        </select>
+    <!-- TAB 3: EVENTOS ONLINE -->
+    <section id="tab-online" class="tab-panel">
+      <div class="modality-banner onl-banner">
+        <div>
+          <strong>Modalidade Online</strong> — Campeonatos oficiais por vídeo (Yonline, Falando de Ioiô e internacionais online).
+          Regras e categorias próprias (<code>ONLINE_*</code>), contabilizados paralelamente aos eventos presenciais.
+        </div>
+        <div class="subtab-switch" data-scope="onl">
+          <button class="subtab-btn active" data-subtab="onl-eventos">Eventos</button>
+          <button class="subtab-btn" data-subtab="onl-atletas">Ranking de Atletas</button>
+        </div>
       </div>
-      <div class="result-meta" id="ev-count"></div>
-      <div class="events-grid" id="events-list"></div>
+
+      <div id="onl-eventos" class="subtab-panel active">
+        <div class="filters-row">
+          <input id="onl-ev-search" type="search" placeholder="Buscar evento online, edição, ano ou campeão..." />
+          <select id="onl-ev-series">
+            <option value="all">Todas as séries online</option>
+          </select>
+          <select id="onl-ev-sort">
+            <option value="year_desc">Mais recentes primeiro</option>
+            <option value="year_asc">Mais antigos primeiro</option>
+          </select>
+        </div>
+        <div class="result-meta" id="onl-ev-count"></div>
+        <div class="events-grid" id="onl-events-list"></div>
+      </div>
+
+      <div id="onl-atletas" class="subtab-panel">
+        <div class="filters-row">
+          <input id="onl-ath-search" type="search" placeholder="Buscar atleta online por nome, apelido ou alias..." />
+          <select id="onl-ath-cat">
+            <option value="all">Todas as categorias ONLINE_*</option>
+          </select>
+          <select id="onl-ath-sort">
+            <option value="wins">Mais títulos online (1º)</option>
+            <option value="podiums">Mais pódios online</option>
+            <option value="starts">Mais participações online</option>
+            <option value="name">Ordem alfabética</option>
+          </select>
+        </div>
+        <div class="result-meta" id="onl-ath-count"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Atleta</th>
+                <th>Aliases / Apelidos</th>
+                <th>Cidade / País</th>
+                <th class="num">1º</th>
+                <th class="num">2º</th>
+                <th class="num">3º</th>
+                <th class="num">Partic.</th>
+                <th class="num">Vídeos</th>
+              </tr>
+            </thead>
+            <tbody id="onl-athletes-tbody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
-    <!-- TAB 4: LACUNAS & CURADORIA -->
+    <!-- TAB 4: EVENTOS INTERNACIONAIS (EXTERNOS — APENAS BRASILEIROS) -->
+    <section id="tab-internacional" class="tab-panel">
+      <div class="modality-banner int-banner">
+        <div>
+          <strong>Eventos Internacionais (Externos)</strong> — Mundiais (WYYC/OWYYC), Latino-Americanos e outros eventos <strong>não organizados pela ABI</strong>.
+          Armazenam apenas participações e pódios de brasileiros (<code>INT_*</code>), fora dos rankings nacionais.
+        </div>
+        <div class="subtab-switch" data-scope="int">
+          <button class="subtab-btn active" data-subtab="int-eventos">Eventos</button>
+          <button class="subtab-btn" data-subtab="int-atletas">Brasileiros no Exterior</button>
+        </div>
+      </div>
+
+      <div id="int-eventos" class="subtab-panel active">
+        <div class="filters-row">
+          <input id="int-ev-search" type="search" placeholder="Buscar Mundial, Latino-Americano, ano, cidade ou atleta..." />
+          <select id="int-ev-series">
+            <option value="all">Todas as séries internacionais</option>
+          </select>
+          <select id="int-ev-sort">
+            <option value="year_desc">Mais recentes primeiro</option>
+            <option value="year_asc">Mais antigos primeiro</option>
+          </select>
+        </div>
+        <div class="result-meta" id="int-ev-count"></div>
+        <div class="events-grid" id="int-events-list"></div>
+      </div>
+
+      <div id="int-atletas" class="subtab-panel">
+        <div class="filters-row">
+          <input id="int-ath-search" type="search" placeholder="Buscar atleta brasileiro em eventos internacionais..." />
+          <select id="int-ath-sort">
+            <option value="best">Melhor colocação em final</option>
+            <option value="podiums">Mais pódios internacionais</option>
+            <option value="starts">Mais participações internacionais</option>
+            <option value="name">Ordem alfabética</option>
+          </select>
+        </div>
+        <div class="result-meta" id="int-ath-count"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Atleta</th>
+                <th>Aliases / Apelidos</th>
+                <th>Nacionalidade / Cidade</th>
+                <th class="num">1º</th>
+                <th class="num">2º</th>
+                <th class="num">3º</th>
+                <th class="num">Finais</th>
+                <th class="num">Partic.</th>
+              </tr>
+            </thead>
+            <tbody id="int-athletes-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: LACUNAS & CURADORIA -->
     <section id="tab-lacunas" class="tab-panel">
       <div id="gaps-content"></div>
     </section>
@@ -220,7 +373,7 @@
 
   <footer class="footer">
     <div class="container">
-      Acervo Histórico da Associação Brasileira de Ioiô (ABI) · Dados consolidados de <code>abi_acervo.sqlite</code> · Ícone <span aria-hidden="true">✏️</span> envia sugestão de correção.
+      Acervo Histórico da Associação Brasileira de Ioiô (ABI) · Presencial &amp; Online contabilizados paralelamente · Ícone <span aria-hidden="true">✏️</span> envia sugestão de correção.
     </div>
   </footer>
 
