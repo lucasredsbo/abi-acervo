@@ -132,6 +132,17 @@
           </div>
           <div class="chart-body" id="chart-video-coverage"></div>
         </div>
+
+        <div class="chart-card chart-wide">
+          <div class="chart-head">
+            <div>
+              <h3>🏆 Guia de Conquistas (34 badges: 24 Presenciais · 10 Online)</h3>
+              <p class="chart-sub">Desbloqueadas automaticamente no perfil de cada jogador a partir da sua participação oficial.</p>
+            </div>
+            <button class="chip-btn" type="button" id="btn-toggle-ach-guide">Expandir lista ▾</button>
+          </div>
+          <div class="chart-body hidden" id="ach-guide-body"></div>
+        </div>
       </div>
     </section>
 
@@ -345,6 +356,7 @@
           <option value="onl_starts">Mais partic. Online</option>
           <option value="int_starts">Mais partic. Internacionais</option>
           <option value="videos">Mais vídeos</option>
+          <option value="achievements">Mais conquistas (🏆)</option>
         </select>
         <label class="toggle-chip">
           <input type="checkbox" id="all-ath-short" />
@@ -370,6 +382,7 @@
               <th class="num" title="Participações presenciais ABI">Pres.</th>
               <th class="num" title="Participações online ABI">Onl.</th>
               <th class="num" title="Participações internacionais externas">Int.</th>
+              <th class="num" title="Total de conquistas desbloqueadas (Presenciais + Online)">Conq.</th>
               <th class="num">Vídeos</th>
               <th class="num">Corrigir</th>
             </tr>

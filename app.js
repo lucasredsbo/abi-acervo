@@ -426,6 +426,198 @@
   const athStatsAll = computeAthleteStats();
 
   // =========================================================================
+  // MOTOR DE CONQUISTAS (24 PRESENCIAIS + 10 ONLINE — SEPARADAS)
+  // =========================================================================
+  const CURRENT_YEAR = new Date().getFullYear();
+  const divSizeMap = {};
+  for (const k in resultsByDiv) divSizeMap[k] = resultsByDiv[k].length;
+
+  const ACHIEVEMENTS_PRES = [
+    { id: "topo_mundo", icon: "👑", name: "Topo do mundo", tier: "mythic", desc: "Ganhou o Campeonato Mundial (1º lugar em final)" },
+    { id: "lenda_viva", icon: "🌟", name: "Lenda viva", tier: "mythic", desc: "Participou do 1º Campeonato Brasileiro de Ioiô (2002)" },
+    { id: "comp_intl", icon: "✈️", name: "Competidor internacional", tier: "blue", desc: "Já competiu em evento internacional fora do Brasil" },
+
+    { id: "nac_champ", icon: "🥇", name: "Campeão Nacional", tier: "gold", desc: "1º lugar em um Campeonato Brasileiro" },
+    { id: "nac_silver", icon: "🥈", name: "Prata Nacional", tier: "silver", desc: "2º lugar em um Campeonato Brasileiro" },
+    { id: "nac_bronze", icon: "🥉", name: "Bronze Nacional", tier: "bronze", desc: "3º lugar em um Campeonato Brasileiro" },
+    { id: "nac_top5", icon: "⭐", name: "Top 5 Nacional", tier: "blue", desc: "Top 5 em final de Brasileiro (cat. com +5 competidores)" },
+    { id: "nac_top10", icon: "🎯", name: "Top 10 Nacional", tier: "green", desc: "Top 10 em final de Brasileiro (cat. com +10 competidores)" },
+
+    { id: "reg_champ", icon: "🥇", name: "Campeão Regional", tier: "gold", desc: "1º lugar em um campeonato regional/estadual" },
+    { id: "reg_silver", icon: "🥈", name: "Prata Regional", tier: "silver", desc: "2º lugar em um campeonato regional/estadual" },
+    { id: "reg_bronze", icon: "🥉", name: "Bronze Regional", tier: "bronze", desc: "3º lugar em um campeonato regional/estadual" },
+    { id: "reg_top5", icon: "⭐", name: "Top 5 Regional", tier: "blue", desc: "Top 5 em final regional/estadual (cat. com +5 competidores)" },
+    { id: "reg_top10", icon: "🎯", name: "Top 10 Regional", tier: "green", desc: "Top 10 em final regional/estadual (cat. com +10 competidores)" },
+
+    { id: "pres_vet", icon: "🛡️", name: "Veterano", tier: "bronze", desc: "Competiu em 5 ou mais campeonatos presenciais" },
+    { id: "pres_exp", icon: "⚡", name: "Experiente", tier: "green", desc: "Competiu em 3 ou mais campeonatos presenciais" },
+    { id: "pres_ini", icon: "🌱", name: "Iniciante", tier: "green", desc: "Primeira participação em campeonato presencial" },
+
+    { id: "pres_multi", icon: "🎭", name: "Multitalentoso", tier: "silver", desc: "Competiu em 3 ou mais categorias presenciais diferentes" },
+    { id: "pres_expert", icon: "🔧", name: "Expert", tier: "blue", desc: "Competiu em 2 ou mais categorias presenciais diferentes" },
+    { id: "viajante", icon: "🧭", name: "Viajante", tier: "bronze", desc: "Competiu em 3 ou mais regionais/estaduais diferentes" },
+
+    { id: "abi_25", icon: "💎", name: "25 anos de ABI", tier: "gold", desc: "Estreou há 25 anos ou mais" },
+    { id: "abi_20", icon: "🔥", name: "20 anos de ABI", tier: "silver", desc: "Estreou há 20 anos ou mais" },
+    { id: "abi_15", icon: "🏅", name: "15 anos de ABI", tier: "bronze", desc: "Estreou há 15 anos ou mais" },
+    { id: "abi_10", icon: "📅", name: "10 anos de ABI", tier: "blue", desc: "Estreou há 10 anos ou mais" },
+    { id: "abi_5", icon: "🎉", name: "5 anos de ABI", tier: "green", desc: "Estreou há 5 anos ou mais" },
+  ];
+
+  const ACHIEVEMENTS_ONL = [
+    { id: "onl_champ", icon: "🥇", name: "Campeão Online", tier: "gold", desc: "1º lugar em um campeonato online" },
+    { id: "onl_silver", icon: "🥈", name: "Prata Online", tier: "silver", desc: "2º lugar em um campeonato online" },
+    { id: "onl_bronze", icon: "🥉", name: "Bronze Online", tier: "bronze", desc: "3º lugar em um campeonato online" },
+    { id: "onl_top5", icon: "⭐", name: "Top 5 Online", tier: "blue", desc: "Top 5 em final online (cat. com +5 competidores)" },
+    { id: "onl_top10", icon: "🎯", name: "Top 10 Online", tier: "green", desc: "Top 10 em final online (cat. com +10 competidores)" },
+
+    { id: "onl_vet", icon: "🛡️", name: "Veterano Online", tier: "bronze", desc: "Competiu em 5 ou mais campeonatos online" },
+    { id: "onl_exp", icon: "⚡", name: "Experiente Online", tier: "green", desc: "Competiu em 3 ou mais campeonatos online" },
+    { id: "onl_ini", icon: "💻", name: "Iniciante Online", tier: "green", desc: "Primeira participação em campeonato online" },
+
+    { id: "onl_multi", icon: "🎭", name: "Multitalentoso Online", tier: "silver", desc: "Competiu em 3 ou mais categorias online diferentes" },
+    { id: "onl_expert", icon: "🔧", name: "Expert Online", tier: "blue", desc: "Competiu em 2 ou mais categorias online diferentes" },
+  ];
+
+  function computeAthleteAchievements(athId) {
+    const rs = resultsByAthlete[athId] || [];
+    const presEvIds = new Set(), onlEvIds = new Set(), regEvIds = new Set();
+    const presCats = new Set(), onlCats = new Set();
+    let minPresYear = null;
+    const evPres = {}; // id -> detail string
+    const evOnl = {};
+
+    const mark = (bag, id, detail) => {
+      if (!bag[id]) bag[id] = detail;
+    };
+
+    for (const r of rs) {
+      const div = divisionsById[r.event_division_id];
+      const ev = div ? eventsById[div.event_id] : null;
+      if (!div || !ev) continue;
+      const ext = isExternalEvent(ev);
+      const onl = isOnlineEvent(ev);
+      const br = isBrEvent(ev);
+      const reg = !ext && !onl && ["regional", "estadual"].includes(ev.event_type);
+      const isFin = div.round_type === "final";
+      const sz = divSizeMap[div.id] || 0;
+      const rk = r.rank;
+      const label = `${ev.name} (${fmtCat(div.category_canonical)})`;
+
+      if (ext) {
+        mark(evPres, "comp_intl", label);
+        if (ev.series === "mundial" && isFin && rk === 1) mark(evPres, "topo_mundo", label);
+      } else if (onl) {
+        onlEvIds.add(ev.id);
+        if (div.round_type !== "exhibition") onlCats.add(div.category_canonical);
+        if (isFin && rk != null) {
+          if (rk <= 10 && sz > 10) mark(evOnl, "onl_top10", `${rk}º em ${label} (${sz} comp.)`);
+          if (rk <= 5 && sz > 5) mark(evOnl, "onl_top5", `${rk}º em ${label} (${sz} comp.)`);
+          if (rk === 3) mark(evOnl, "onl_bronze", label);
+          if (rk === 2) mark(evOnl, "onl_silver", label);
+          if (rk === 1) mark(evOnl, "onl_champ", label);
+        }
+      } else {
+        presEvIds.add(ev.id);
+        if (ev.year && (minPresYear === null || ev.year < minPresYear)) minPresYear = ev.year;
+        if (ev.slug === "brasileiro-2002") mark(evPres, "lenda_viva", "1º Campeonato Brasileiro (2002)");
+        if (div.round_type !== "exhibition") presCats.add(div.category_canonical);
+
+        if (br && isFin && rk != null) {
+          if (rk <= 10 && sz > 10) mark(evPres, "nac_top10", `${rk}º em ${label} (${sz} comp.)`);
+          if (rk <= 5 && sz > 5) mark(evPres, "nac_top5", `${rk}º em ${label} (${sz} comp.)`);
+          if (rk === 3) mark(evPres, "nac_bronze", label);
+          if (rk === 2) mark(evPres, "nac_silver", label);
+          if (rk === 1) mark(evPres, "nac_champ", label);
+        }
+        if (reg) {
+          regEvIds.add(ev.id);
+          if (isFin && rk != null) {
+            if (rk <= 10 && sz > 10) mark(evPres, "reg_top10", `${rk}º em ${label} (${sz} comp.)`);
+            if (rk <= 5 && sz > 5) mark(evPres, "reg_top5", `${rk}º em ${label} (${sz} comp.)`);
+            if (rk === 3) mark(evPres, "reg_bronze", label);
+            if (rk === 2) mark(evPres, "reg_silver", label);
+            if (rk === 1) mark(evPres, "reg_champ", label);
+          }
+        }
+      }
+    }
+
+    if (presEvIds.size >= 1) mark(evPres, "pres_ini", `${presEvIds.size} campeonato(s) presencial(is)`);
+    if (presEvIds.size >= 3) mark(evPres, "pres_exp", `${presEvIds.size} campeonatos presenciais`);
+    if (presEvIds.size >= 5) mark(evPres, "pres_vet", `${presEvIds.size} campeonatos presenciais`);
+    if (presCats.size >= 2) mark(evPres, "pres_expert", `Categorias: ${[...presCats].join(", ")}`);
+    if (presCats.size >= 3) mark(evPres, "pres_multi", `Categorias: ${[...presCats].join(", ")}`);
+    if (regEvIds.size >= 3) mark(evPres, "viajante", `${regEvIds.size} regionais/estaduais`);
+    if (minPresYear !== null) {
+      const span = CURRENT_YEAR - minPresYear;
+      if (span >= 5) mark(evPres, "abi_5", `Estreou em ${minPresYear} (${span} anos)`);
+      if (span >= 10) mark(evPres, "abi_10", `Estreou em ${minPresYear} (${span} anos)`);
+      if (span >= 15) mark(evPres, "abi_15", `Estreou em ${minPresYear} (${span} anos)`);
+      if (span >= 20) mark(evPres, "abi_20", `Estreou em ${minPresYear} (${span} anos)`);
+      if (span >= 25) mark(evPres, "abi_25", `Estreou em ${minPresYear} (${span} anos)`);
+    }
+
+    if (onlEvIds.size >= 1) mark(evOnl, "onl_ini", `${onlEvIds.size} campeonato(s) online`);
+    if (onlEvIds.size >= 3) mark(evOnl, "onl_exp", `${onlEvIds.size} campeonatos online`);
+    if (onlEvIds.size >= 5) mark(evOnl, "onl_vet", `${onlEvIds.size} campeonatos online`);
+    if (onlCats.size >= 2) mark(evOnl, "onl_expert", `Categorias: ${[...onlCats].map(fmtCat).join(", ")}`);
+    if (onlCats.size >= 3) mark(evOnl, "onl_multi", `Categorias: ${[...onlCats].map(fmtCat).join(", ")}`);
+
+    return {
+      pres: evPres,
+      onl: evOnl,
+      presCount: Object.keys(evPres).length,
+      onlCount: Object.keys(evOnl).length,
+      total: Object.keys(evPres).length + Object.keys(evOnl).length,
+    };
+  }
+
+  const achByAth = {};
+  const achHolders = {};
+  for (const st of athStatsAll) {
+    const resAch = computeAthleteAchievements(st.athlete.id);
+    achByAth[st.athlete.id] = resAch;
+    st.achTotal = resAch.total;
+    st.achPres = resAch.presCount;
+    st.achOnl = resAch.onlCount;
+    for (const k of Object.keys(resAch.pres)) (achHolders[k] ||= []).push(st.athlete.canonical_name);
+    for (const k of Object.keys(resAch.onl)) (achHolders[k] ||= []).push(st.athlete.canonical_name);
+  }
+
+  function renderAchievementGuide() {
+    const body = document.getElementById("ach-guide-body");
+    const btn = document.getElementById("btn-toggle-ach-guide");
+    if (!body || !btn) return;
+    const renderGroup = (title, list) => `
+      <div class="ach-group">
+        <div class="ach-group-title">${title}</div>
+        <div class="ach-guide-grid">
+          ${list.map((ach) => {
+            const holders = achHolders[ach.id] || [];
+            const tip = holders.length && holders.length <= 5 ? holders.join(", ") : ach.desc;
+            return `
+              <div class="ach-guide-item" title="${esc(tip)}">
+                <div>
+                  <span class="ach-badge tier-${ach.tier}">${ach.icon} ${esc(ach.name)}</span>
+                  <div class="ag-desc">${esc(ach.desc)}</div>
+                </div>
+                <span class="ag-cnt">${holders.length}</span>
+              </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+    body.innerHTML =
+      renderGroup(`📍 Presenciais (${ACHIEVEMENTS_PRES.length})`, ACHIEVEMENTS_PRES) +
+      renderGroup(`💻 Online (${ACHIEVEMENTS_ONL.length})`, ACHIEVEMENTS_ONL);
+
+    btn.addEventListener("click", () => {
+      const hidden = body.classList.toggle("hidden");
+      btn.textContent = hidden ? "Expandir lista ▾" : "Recolher lista ▴";
+    });
+  }
+
+  // =========================================================================
   // ABA 1: VISÃO GERAL & TIMELINE
   // =========================================================================
   function getMain1AChampion(evId) {
@@ -1198,6 +1390,30 @@
         </div>
       </div>
 
+      <div class="ach-section">
+        <div class="ach-header">
+          <h4>🏆 Conquistas <span class="badge blue">${(achByAth[a.id]?.total || 0)} / ${ACHIEVEMENTS_PRES.length + ACHIEVEMENTS_ONL.length}</span></h4>
+          <button class="chip-btn" type="button" id="btn-toggle-locked-ach">Mostrar bloqueadas (${(ACHIEVEMENTS_PRES.length + ACHIEVEMENTS_ONL.length) - (achByAth[a.id]?.total || 0)})</button>
+        </div>
+        ${(() => {
+          const ua = achByAth[a.id] || { pres: {}, onl: {}, presCount: 0, onlCount: 0 };
+          const renderGrp = (lbl, list, map) => {
+            const unlocked = list.filter((it) => map[it.id]);
+            const locked = list.filter((it) => !map[it.id]);
+            const uHtml = unlocked.length
+              ? unlocked.map((it) => `<span class="ach-badge tier-${it.tier}" title="${esc(`${it.desc} — ${map[it.id]}`)}">${it.icon} ${esc(it.name)}</span>`).join("")
+              : `<span class="ev-meta">Nenhuma conquistada ainda.</span>`;
+            const lHtml = locked.map((it) => `<span class="ach-badge locked ach-locked-item hidden" title="${esc(`Bloqueada: ${it.desc}`)}">${it.icon} ${esc(it.name)}</span>`).join("");
+            return `<div class="ach-group">
+              <div class="ach-group-title">${lbl} <span class="badge muted" style="font-size:10px;padding:0 6px">${unlocked.length}/${list.length}</span></div>
+              <div class="ach-grid">${uHtml}${lHtml}</div>
+            </div>`;
+          };
+          return renderGrp("📍 Conquistas Presenciais", ACHIEVEMENTS_PRES, ua.pres) +
+                 renderGrp("💻 Conquistas Online", ACHIEVEMENTS_ONL, ua.onl);
+        })()}
+      </div>
+
       <div class="ath-chart-box">
         <div class="ath-chart-head">
           <h4>Evolução de Colocações nas Finais (1º no topo)</h4>
@@ -1240,6 +1456,16 @@
     });
 
     drawChart(initMod, "all");
+    const lockedBtn = document.getElementById("btn-toggle-locked-ach");
+    if (lockedBtn) {
+      lockedBtn.addEventListener("click", () => {
+        const items = document.querySelectorAll("#athlete-modal .ach-locked-item");
+        let nowHidden = true;
+        items.forEach((el) => { nowHidden = el.classList.toggle("hidden"); });
+        const rem = items.length;
+        lockedBtn.textContent = nowHidden ? `Mostrar bloqueadas (${rem})` : `Ocultar bloqueadas (${rem})`;
+      });
+    }
     document.getElementById("athlete-modal").classList.remove("hidden");
   };
 
@@ -1601,6 +1827,7 @@
       if (sort === "onl_starts") return b.oStarts - a.oStarts || a.athlete.canonical_name.localeCompare(b.athlete.canonical_name, "pt-BR");
       if (sort === "int_starts") return b.iStarts - a.iStarts || a.athlete.canonical_name.localeCompare(b.athlete.canonical_name, "pt-BR");
       if (sort === "videos") return (b.pVids + b.oVids) - (a.pVids + a.oVids) || a.athlete.canonical_name.localeCompare(b.athlete.canonical_name, "pt-BR");
+      if (sort === "achievements") return b.achTotal - a.achTotal || b.pStarts - a.pStarts || a.athlete.canonical_name.localeCompare(b.athlete.canonical_name, "pt-BR");
       return norm(a.athlete.canonical_name).localeCompare(norm(b.athlete.canonical_name));
     });
 
@@ -1619,10 +1846,11 @@
           <td class="num">${x.pStarts || "—"}</td>
           <td class="num">${x.oStarts || "—"}</td>
           <td class="num">${x.iStarts || "—"}</td>
+          <td class="num">${x.achTotal ? `<span class="badge gold" title="Presenciais: ${x.achPres} · Online: ${x.achOnl}">🏆 ${x.achTotal}</span>` : "—"}</td>
           <td class="num">${totalVids ? `<span class="badge red">▶ ${totalVids}</span>` : "—"}</td>
           <td class="num">${pencilBtn("Atleta", a.canonical_name, "Nome / Duplicata / Cidade", `Sugerir correção para ${a.canonical_name}`)}</td>
         </tr>`;
-    }).join("") || `<tr><td colspan="8" style="color:var(--muted)">Nenhum atleta encontrado.</td></tr>`;
+    }).join("") || `<tr><td colspan="9" style="color:var(--muted)">Nenhum atleta encontrado.</td></tr>`;
   }
   ["all-ath-search", "all-ath-sort", "all-ath-short", "all-ath-foreign", "all-ath-nocity"].forEach((id) => {
     document.getElementById(id).addEventListener("input", renderAllAthletes);
@@ -1636,6 +1864,7 @@
   renderTopChamps("all");
   renderParallelDashboardLists();
   renderVideoCoverageByEra();
+  renderAchievementGuide();
   renderAllAthletes();
   renderPresEvents();
   renderPresAthletes();

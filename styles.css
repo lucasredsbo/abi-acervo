@@ -1357,6 +1357,133 @@ html, body {
   border: 0;
 }
 
+/* Conquistas / Gamificação */
+.ach-section {
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin-bottom: 16px;
+}
+.ach-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.ach-header h4 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ach-group {
+  margin-top: 10px;
+}
+.ach-group:first-of-type { margin-top: 0; }
+.ach-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin: 0 0 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ach-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ach-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.6px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  line-height: 1.25;
+  cursor: default;
+  transition: transform 0.12s;
+}
+.ach-badge:hover { transform: translateY(-1px); }
+.ach-badge.tier-mythic {
+  background: linear-gradient(135deg, rgba(246, 190, 79, 0.28), rgba(255, 118, 84, 0.22));
+  border-color: rgba(246, 190, 79, 0.72);
+  color: #ffe69a;
+  box-shadow: 0 0 12px rgba(246, 190, 79, 0.18);
+}
+.ach-badge.tier-gold {
+  background: rgba(246, 190, 79, 0.16);
+  border-color: rgba(246, 190, 79, 0.48);
+  color: #ffd778;
+}
+.ach-badge.tier-silver {
+  background: rgba(203, 214, 228, 0.14);
+  border-color: rgba(203, 214, 228, 0.42);
+  color: #e4edf7;
+}
+.ach-badge.tier-bronze {
+  background: rgba(215, 132, 56, 0.18);
+  border-color: rgba(215, 132, 56, 0.46);
+  color: #f6b97d;
+}
+.ach-badge.tier-blue {
+  background: rgba(88, 169, 255, 0.14);
+  border-color: rgba(88, 169, 255, 0.4);
+  color: #8cc4ff;
+}
+.ach-badge.tier-green {
+  background: rgba(34, 197, 126, 0.13);
+  border-color: rgba(34, 197, 126, 0.36);
+  color: #66e3a9;
+}
+.ach-badge.locked {
+  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(255, 255, 255, 0.08);
+  border-style: dashed;
+  color: var(--muted);
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+.ach-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 8px;
+}
+.ach-guide-item {
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ach-guide-item .ag-desc {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.ach-guide-item .ag-cnt {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-soft);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .toast {
   position: fixed;
   bottom: 22px;
