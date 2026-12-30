@@ -573,6 +573,39 @@
     };
   }
 
+  // Hierarquias: exibe apenas a conquista MAIS ALTA alcançada em cada trilha
+  const ACH_HIERARCHIES_PRES = [
+    ["comp_intl", "viajante"],
+    ["nac_champ", "nac_silver", "nac_bronze", "nac_top5", "nac_top10"],
+    ["reg_champ", "reg_silver", "reg_bronze", "reg_top5", "reg_top10"],
+    ["pres_vet", "pres_exp", "pres_ini"],
+    ["pres_multi", "pres_expert"],
+    ["abi_25", "abi_20", "abi_15", "abi_10", "abi_5"],
+  ];
+  const ACH_HIERARCHIES_ONL = [
+    ["onl_champ", "onl_silver", "onl_bronze", "onl_top5", "onl_top10"],
+    ["onl_vet", "onl_exp", "onl_ini"],
+    ["onl_multi", "onl_expert"],
+  ];
+
+  function filterHierarchy(list, map, hierarchies) {
+    const hidden = new Set();
+    const superseded = new Set();
+    for (const chain of hierarchies) {
+      const topIdx = chain.findIndex((id) => !!map[id]);
+      if (topIdx !== -1) {
+        for (let i = topIdx + 1; i < chain.length; i++) {
+          hidden.add(chain[i]);
+          superseded.add(chain[i]);
+        }
+      }
+    }
+    const unlocked = list.filter((it) => map[it.id] && !hidden.has(it.id));
+    // Nas bloqueadas, mostra apenas o que ainda não foi alcançado nem superado
+    const locked = list.filter((it) => !map[it.id] && !superseded.has(it.id));
+    return { unlocked, locked };
+  }
+
   const achByAth = {};
   const achHolders = {};
   for (const st of athStatsAll) {
@@ -1391,26 +1424,31 @@
       </div>
 
       <div class="ach-section">
-        <div class="ach-header">
-          <h4>🏆 Conquistas <span class="badge blue">${(achByAth[a.id]?.total || 0)} / ${ACHIEVEMENTS_PRES.length + ACHIEVEMENTS_ONL.length}</span></h4>
-          <button class="chip-btn" type="button" id="btn-toggle-locked-ach">Mostrar bloqueadas (${(ACHIEVEMENTS_PRES.length + ACHIEVEMENTS_ONL.length) - (achByAth[a.id]?.total || 0)})</button>
-        </div>
         ${(() => {
-          const ua = achByAth[a.id] || { pres: {}, onl: {}, presCount: 0, onlCount: 0 };
-          const renderGrp = (lbl, list, map) => {
-            const unlocked = list.filter((it) => map[it.id]);
-            const locked = list.filter((it) => !map[it.id]);
-            const uHtml = unlocked.length
-              ? unlocked.map((it) => `<span class="ach-badge tier-${it.tier}" title="${esc(`${it.desc} — ${map[it.id]}`)}">${it.icon} ${esc(it.name)}</span>`).join("")
+          const ua = achByAth[a.id] || { pres: {}, onl: {}, presCount: 0, onlCount: 0, total: 0 };
+          const pFiltered = filterHierarchy(ACHIEVEMENTS_PRES, ua.pres, ACH_HIERARCHIES_PRES);
+          const oFiltered = filterHierarchy(ACHIEVEMENTS_ONL, ua.onl, ACH_HIERARCHIES_ONL);
+          const shownCount = pFiltered.unlocked.length + oFiltered.unlocked.length;
+          const lockedTotal = pFiltered.locked.length + oFiltered.locked.length;
+
+          const renderGrp = (lbl, grp, map) => {
+            const uHtml = grp.unlocked.length
+              ? grp.unlocked.map((it) => `<span class="ach-badge tier-${it.tier}" title="${esc(`${it.desc} — ${map[it.id]}`)}">${it.icon} ${esc(it.name)}</span>`).join("")
               : `<span class="ev-meta">Nenhuma conquistada ainda.</span>`;
-            const lHtml = locked.map((it) => `<span class="ach-badge locked ach-locked-item hidden" title="${esc(`Bloqueada: ${it.desc}`)}">${it.icon} ${esc(it.name)}</span>`).join("");
+            const lHtml = grp.locked.map((it) => `<span class="ach-badge locked ach-locked-item hidden" title="${esc(`Bloqueada: ${it.desc}`)}">${it.icon} ${esc(it.name)}</span>`).join("");
             return `<div class="ach-group">
-              <div class="ach-group-title">${lbl} <span class="badge muted" style="font-size:10px;padding:0 6px">${unlocked.length}/${list.length}</span></div>
+              <div class="ach-group-title">${lbl} <span class="badge muted" style="font-size:10px;padding:0 6px">${grp.unlocked.length}</span></div>
               <div class="ach-grid">${uHtml}${lHtml}</div>
             </div>`;
           };
-          return renderGrp("📍 Conquistas Presenciais", ACHIEVEMENTS_PRES, ua.pres) +
-                 renderGrp("💻 Conquistas Online", ACHIEVEMENTS_ONL, ua.onl);
+
+          return `
+            <div class="ach-header">
+              <h4>🏆 Conquistas <span class="badge blue" title="${ua.total} no total contando níveis inferiores já superados">${shownCount}</span></h4>
+              ${lockedTotal ? `<button class="chip-btn" type="button" id="btn-toggle-locked-ach">Mostrar bloqueadas (${lockedTotal})</button>` : ""}
+            </div>
+            ${renderGrp("📍 Conquistas Presenciais", pFiltered, ua.pres)}
+            ${renderGrp("💻 Conquistas Online", oFiltered, ua.onl)}`;
         })()}
       </div>
 
